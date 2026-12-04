@@ -1,0 +1,37 @@
+/* Staff Dashboard Controls */
+
+.complete-btn {
+    background-color: #15803d;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.complete-btn:hover {
+    background-color: #166534;
+}
+
+.completed {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.token-card hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
+}
+
+.token-card h2 {
+    color: #173b68;
+    margin-bottom: 20px;
+}
+
+.token-card h3 {
+    color: #475569;
+    margin: 15px 0;
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Queue Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <h2>QueueSmart</h2>
+        <span>Smart Queue Management</span>
+    </nav>
+
+
+    <!-- Welcome Section -->
+    <section class="hero">
+
+        <h1>Skip the Line. Save Your Time.</h1>
+
+        <p>
+            Book your token online and track your waiting position.
+        </p>
+
+    </section>
+
+
+    <!-- Services Section -->
+    <section class="services">
+
+        <h2>Choose Your Service</h2>
+
+        <div class="service-container">
+
+            <div class="service-card"
+                 onclick="selectService(this, 'General Consultation')">
+
+                <h3>General Consultation</h3>
+                <p>Consult a general physician.</p>
+
+            </div>
+
+
+            <div class="service-card"
+                 onclick="selectService(this, 'Dental Consultation')">
+
+                <h3>Dental Consultation</h3>
+                <p>Get dental healthcare services.</p>
+
+            </div>
+
+
+            <div class="service-card"
+                 onclick="selectService(this, 'Blood Testing')">
+
+                <h3>Blood Testing</h3>
+                <p>Book your laboratory test.</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Form connected to Flask -->
+        <form id="tokenForm"
+              action="/generate"
+              method="POST">
+
+            <input type="hidden"
+                   name="service"
+                   id="serviceInput">
+
+            <button type="button"
+                    class="token-btn"
+                    onclick="generateToken()">
+
+                Generate Your Token
+
+            </button>
+
+        </form>
+
+
+        <p id="message"></p>
+
+    </section>
+
+
+    <!-- JavaScript -->
+    <script>
+
+        // Store selected service
+        let selectedService = "";
+
+
+        // Select service function
+        function selectService(card, service) {
+
+            selectedService = service;
+
+            // Remove previous selection
+            document.querySelectorAll(".service-card")
+                .forEach(item => {
+                    item.classList.remove("selected");
+                });
+
+            // Highlight selected card
+            card.classList.add("selected");
+
+            document.getElementById("message").innerText =
+                "Selected service: " + selectedService;
+
+        }
+
+
+        // Generate token function
+        function generateToken() {
+
+            // Check whether service is selected
+            if (selectedService === "") {
+
+                document.getElementById("message").innerText =
+                    "Please select a service first.";
+
+                return;
+            }
+
+            // Send selected service to Flask
+            document.getElementById("serviceInput").value =
+                selectedService;
+
+            document.getElementById("tokenForm").submit();
+
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QueueSmart - Your Token</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <h2>QueueSmart</h2>
+        <span>Token Confirmation</span>
+    </nav>
+
+
+    <!-- Token Details -->
+    <section class="token-section">
+
+        <div class="token-card">
+
+            <h1>Your Token Has Been Generated!</h1>
+
+            <p>Please wait until your number is called.</p>
+
+            <hr>
+
+            <h3>Your Token Number</h3>
+
+            <h1 class="token-number">
+                {{ token_data.token }}
+            </h1>
+
+            <p>
+                <strong>Service:</strong>
+                {{ token_data.service }}
+            </p>
+
+            <p>
+                <strong>Queue Position:</strong>
+                {{ position }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="waiting">
+                    {{ token_data.status }}
+                </span>
+            </p>
+
+            <hr>
+
+            <!-- Track Queue Button -->
+            <a href="{{ url_for('track_token',
+                       token=token_data.token) }}"
+               class="token-btn">
+
+                Track My Queue
+
+            </a>
+
+            <br><br>
+
+            <!-- Back to Home -->
+            <a href="/" class="home-btn">
+
+                Back to Home
+
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+
+</html>

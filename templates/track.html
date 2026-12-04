@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Your Queue | QueueSmart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #172554;
+            color: white;
+            padding: 20px 8%;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 55px auto;
+            padding: 20px;
+        }
+
+        .tracking-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .token-number {
+            font-size: 42px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 20px 0;
+        }
+
+        .details {
+            text-align: left;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .details p {
+            margin: 14px 0;
+            font-size: 16px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 9px 18px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: bold;
+        }
+
+        .message {
+            margin-top: 25px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 25px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .refresh-note {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px auto;
+            }
+
+            .tracking-card {
+                padding: 25px 18px;
+            }
+
+            .token-number {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>QueueSmart</nav>
+
+    <div class="container">
+
+        <div class="tracking-card">
+
+            <h1>Live Queue Tracking</h1>
+
+            <p class="subtitle">
+                Track your position without standing in line.
+            </p>
+
+            <p>Your Token Number</p>
+
+            <div class="token-number">
+                {{ token_data.token }}
+            </div>
+
+            <div class="details">
+
+                <p>
+                    <strong>Service:</strong>
+                    {{ token_data.service }}
+                </p>
+
+                <p>
+                    <strong>Queue Position:</strong>
+                    <span id="position">
+                        {{ token_data.position }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Estimated Waiting Time:</strong>
+                    <span id="wait">
+                        {{ token_data.estimated_wait }}
+                    </span> minutes
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status" id="status">
+                        {{ token_data.status }}
+                    </span>
+                </p>
+
+            </div>
+
+            <div class="message" id="message">
+                Please wait. We will update your queue position automatically.
+            </div>
+
+            <p class="refresh-note">
+                <span id="refreshStatus">Live updates every 5 seconds</span>
+            </p>
+
+            <a href="/" class="back-btn">Back to Home</a>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const token = "{{ token_data.token }}";
+
+        async function updateTracking() {
+
+            try {
+
+                const response = await fetch(`/api/track/${token}`);
+
+                if (!response.ok) {
+                    document.getElementById("refreshStatus").textContent =
+                        "Unable to refresh tracking information.";
+                    return;
+                }
+
+                const data = await response.json();
+
+                document.getElementById("position").textContent =
+                    data.position;
+
+                document.getElementById("wait").textContent =
+                    data.estimated_wait;
+
+                document.getElementById("status").textContent =
+                    data.status;
+
+                const message = document.getElementById("message");
+
+                if (data.status === "Waiting") {
+
+                    message.textContent =
+                        "Please wait. Your turn is approaching.";
+
+                } else if (data.status === "Serving") {
+
+                    message.textContent =
+                        "It's your turn! Please proceed to the service counter.";
+
+                } else if (data.status === "Completed") {
+
+                    message.textContent =
+                        "Your service has been completed. Thank you for visiting!";
+
+                }
+
+                document.getElementById("refreshStatus").textContent =
+                    "Last updated just now · Refreshes every 5 seconds";
+
+            } catch (error) {
+
+                document.getElementById("refreshStatus").textContent =
+                    "Connection problem. Trying again shortly.";
+
+            }
+
+        }
+
+        updateTracking();
+
+        setInterval(updateTracking, 5000);
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="5">
+
+    <title>Staff Dashboard | QueueSmart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        nav {
+            background: #172554;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            font-size: 25px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            background: #334b83;
+        }
+
+        nav a.logout {
+            background: #dc2626;
+        }
+
+        nav a:hover {
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #64748b;
+        }
+
+        .refresh-note {
+            text-align: right;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .department-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .department-card h2 {
+            color: #1e40af;
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            padding: 13px 7px;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .stat h3 {
+            font-size: 23px;
+            margin-bottom: 5px;
+        }
+
+        .stat p {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .serving-number {
+            color: #2563eb;
+        }
+
+        .waiting-number {
+            color: #d97706;
+        }
+
+        .completed-number {
+            color: #059669;
+        }
+
+        .section {
+            margin-top: 22px;
+        }
+
+        .section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #334155;
+        }
+
+        .customer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        .token {
+            font-weight: bold;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .waiting {
+            color: #b45309;
+        }
+
+        .completed {
+            color: #059669;
+        }
+
+        .call-btn, .complete-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .call-btn {
+            background: #2563eb;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .call-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .complete-btn {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .complete-btn:hover {
+            background: #bbf7d0;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                padding: 17px 5%;
+            }
+
+            nav h2 {
+                font-size: 20px;
+            }
+
+            nav a {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+
+            .department-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>QueueSmart</h2>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('staff_logout') }}" class="logout">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="heading">
+            <h1>Staff Dashboard</h1>
+            <p>Monitor and manage customer queues across departments.</p>
+        </div>
+
+        <p class="refresh-note">
+            Dashboard refreshes automatically every 5 seconds
+        </p>
+
+        <div class="department-grid">
+
+            {% for service, customers in queues.items() %}
+
+            <div class="department-card">
+
+                <h2>{{ service }}</h2>
+
+                {% set serving = customers | selectattr('status', 'equalto', 'Serving') | list %}
+                {% set waiting = customers | selectattr('status', 'equalto', 'Waiting') | list %}
+                {% set completed = customers | selectattr('status', 'equalto', 'Completed') | list %}
+
+                <div class="stats">
+
+                    <div class="stat">
+                        <h3 class="serving-number">{{ serving | length }}</h3>
+                        <p>Serving</p>
+                    </div>
+
+                    <div class="stat">
+                        <h3 class="waiting-number">{{ waiting | length }}</h3>
+                        <p>Waiting</p>
+                    </div>
+
+                    <div class="stat">
+                        <h3 class="completed-number">{{ completed | length }}</h3>
+                        <p>Completed</p>
+                    </div>
+
+                </div>
+
+                <div class="section">
+                    <h3>Now Serving</h3>
+
+                    {% if serving %}
+
+                        {% for customer in serving %}
+
+                        <div class="customer">
+                            <span class="token">{{ customer.token }}</span>
+
+                            <form action="{{ url_for('complete_customer', service=service, token=customer.token) }}" method="POST">
+                                <button type="submit" class="complete-btn">
+                                    Mark Completed
+                                </button>
+                            </form>
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="empty">No customer currently being served.</p>
+
+                    {% endif %}
+                </div>
+
+                <div class="section">
+                    <h3>Waiting Customers</h3>
+
+                    {% if waiting %}
+
+                        {% for customer in waiting %}
+
+                        <div class="customer">
+                            <span class="token">{{ customer.token }}</span>
+                            <span class="status waiting">Waiting</span>
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="empty">No waiting customers.</p>
+
+                    {% endif %}
+
+                    {% if not serving and waiting %}
+
+                    <form action="{{ url_for('call_next', service=service) }}" method="POST">
+                        <button type="submit" class="call-btn">
+                            Call Next Customer
+                        </button>
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="section">
+                    <h3>Completed Customers</h3>
+
+                    {% if completed %}
+
+                        {% for customer in completed %}
+
+                        <div class="customer">
+                            <span class="token">{{ customer.token }}</span>
+                            <span class="status completed">Completed</span>
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="empty">No completed customers yet.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        QueueSmart - Smart Queue Management System
+    </div>
+
+</body>
+</html>
